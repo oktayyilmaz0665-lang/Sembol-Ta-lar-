@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sembol Taşları</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Runic&family=Noto+Sans+Symbols&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: tek sütun. Üstte başlık ve sayaçlar, mod ve düzen seçici, günün kısa bilgisi, katmanlı taş tahtası, eylem düğmeleri. Tek koyu görünüm: gece mavisi masa, fildişi taşlar, pirinç vurgu. */
+:root{
+  --bg:#0f131b; --felt:#17202b; --line:#2a3445; --fg:#ece6d6; --muted:#98a1b3; --brass:#d9b45c; --brass-fg:#1a1204;
+  --ivory:#efe6cf; --ivory-edge:#b3a583; --god:#e6d3a6; --god-fg:#3b2a14;
+  --font-head:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+  --font-rune:"Noto Sans Runic","Segoe UI Historic",serif; --font-sym:"Noto Sans Symbols","Segoe UI Symbol","Apple Symbols",sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;
+  padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:28rem;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-head);font-size:1.7rem;line-height:1.1;margin:0}
+.sub{color:var(--muted);font-size:.85rem}
+.stats{display:flex;gap:8px}
+.st{background:var(--felt);border:1px solid var(--line);border-radius:8px;padding:4px 10px;text-align:center;min-width:4rem}
+.st span{display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.st b{font-family:var(--font-head);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .lab{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:3.2rem}
+.btn{font:inherit;font-weight:600;font-size:.9rem;min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--felt);color:var(--fg);cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.btn.primary{background:var(--brass);color:var(--brass-fg);border-color:var(--brass)}
+.btn.pulse{box-shadow:0 0 0 2px var(--brass)}
+.btn:focus-visible,.tile:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#fact{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem;line-height:1.4}
+#fact .k{display:block;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:2px;font-weight:600}
+#fact .by{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+#bw{position:relative;width:100%;background:var(--felt);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:manipulation}
+.tile{position:absolute;background:var(--ivory);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:2px 3px 0 var(--ivory-edge),3px 6px 7px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;overflow:hidden}
+.tile.god{background:var(--god);color:var(--god-fg)!important}
+.tile.lock{filter:brightness(.62) saturate(.7);cursor:default}
+.tile.sel{outline:3px solid var(--brass);outline-offset:-1px;filter:none}
+.tile.hint{outline:3px solid #7fd6a4;outline-offset:-1px;filter:none}
+.tile svg{width:72%;height:auto;display:block}
+.gl{line-height:1}
+.gl.r{font-family:var(--font-rune)}
+.gl.s{font-family:var(--font-sym)}
+.gn{font-family:var(--font-head);font-weight:700;line-height:1;text-align:center;letter-spacing:-.01em}
+#msg{min-height:1.5rem;font-size:.9rem;color:var(--muted);text-align:center}
+#msg.warn{color:var(--brass)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.how{font-size:.85rem;color:var(--muted)}
+#over{position:fixed;inset:0;background:rgba(8,9,12,.8);display:flex;align-items:center;justify-content:center;z-index:20;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--felt);border:1px solid var(--line);border-radius:14px;max-width:22rem;width:100%;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.card h3{font-family:var(--font-head);font-size:1.4rem;margin:0}
+.card p{margin:0;color:var(--muted)}
+</style>
+
+<main>
+  <div class="top">
+    <div><h1>Sembol Taşları</h1><div class="sub">Rünler, simya ve eski tanrıların işaretleri</div></div>
+    <div class="stats">
+      <div class="st"><span>Kalan çift</span><b id="left">0</b></div>
+      <div class="st"><span>Süre</span><b id="time">0:00</b></div>
+    </div>
+  </div>
+  <div class="row" id="modes" role="group" aria-label="Mod"><span class="lab">Mod</span></div>
+  <div class="row" id="lays" role="group" aria-label="Düzen"><span class="lab">Düzen</span></div>
+  <div id="fact" aria-live="polite"></div>
+  <div id="bw" role="application" aria-label="Taş tahtası"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="acts">
+    <button class="btn" id="undo" type="button">Geri al</button>
+    <button class="btn" id="hint" type="button">İpucu</button>
+    <button class="btn" id="shuf" type="button">Karıştır</button>
+    <button class="btn" id="neu" type="button">Yeni</button>
+  </div>
+  <div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Ses açık</button></div>
+  <p class="how">Parlak taşlar serbesttir: üstü açık, sağı ya da solu boş. <b>Aynı taş</b> modunda iki aynı sembolü, <b>Tanrı + sembol</b> modunda bir tanrıyı kendi sembolüyle eşleştir. Tahtayı boşalt. Çözümsüz kalırsan Karıştır'a bas, dağıtım her zaman çözülebilir kalır.</p>
+</main>
+
+<div id="over" hidden role="dialog" aria-modal="true" aria-labelledby="otitle">
+  <div class="card">
+    <h3 id="otitle">Bölüm tamam</h3>
+    <p id="oinfo"></p>
+    <button class="btn primary" id="again" type="button">Yeni bölüm</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SV={
+    fire:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5 21 19.5H3z"/></svg>',
+    water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20.5 21 4.5H3z"/></svg>',
+    air:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3.5 21 19.5H3zM7 14h10"/></svg>',
+    earth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20.5 21 4.5H3zM7 10h10"/></svg>',
+    stone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><path d="M12 3 21.5 19H2.5z"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="14" r="1" fill="currentColor"/></svg>',
+    hammer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3" width="16" height="8" rx="1.5" fill="currentColor"/><path d="M12 11v10"/></svg>',
+    trident:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22V3M5 4v5a7 7 0 0 0 14 0V4M3 6l2-3 2 3M17 6l2-3 2 3M10 5l2-3 2 3"/></svg>',
+    key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="4.5"/><path d="M11 11l10 10M16.5 16.5l-2.5 2.5M19.5 19.5l-2.5 2.5"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10c4-5.5 16-5.5 20 0-4 5.5-16 5.5-20 0z"/><circle cx="12" cy="10" r="3" fill="currentColor"/><path d="M8 15c-.5 3 .5 5 3 6M16.5 14c2 1 3.5 3 4.5 5"/></svg>',
+    wheat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22V9"/><ellipse cx="12" cy="5" rx="2" ry="3.2"/><ellipse cx="8.3" cy="10" rx="1.9" ry="3.2" transform="rotate(-35 8.3 10)"/><ellipse cx="15.7" cy="10" rx="1.9" ry="3.2" transform="rotate(35 15.7 10)"/><ellipse cx="8.3" cy="15.5" rx="1.9" ry="3.2" transform="rotate(-35 8.3 15.5)"/><ellipse cx="15.7" cy="15.5" rx="1.9" ry="3.2" transform="rotate(35 15.7 15.5)"/></svg>',
+    bow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3c9 3 9 15 0 18M6 3v18M6 12h15M17 8.5 21 12l-4 3.5"/></svg>'
+  };
+  var RUNES="ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ".split("");
+  var SYM=[];
+  RUNES.forEach(function(c){SYM.push({k:"r",c:"#2b3140",h:'<span class="gl r">'+c+'</span>'})});
+  [["♄","#3f4452"],["♃","#3f5478"],["♂","#8a3328"],["♀","#a2582c"],["☿","#3a6878"],["☽","#555d72"],["☉","#a37410"]].forEach(function(p){
+    SYM.push({k:"s",c:p[1],h:'<span class="gl s">'+p[0]+'︎</span>'})});
+  [["fire","#b0432c"],["water","#2f6a9a"],["air","#3d7f86"],["earth","#6a5037"],["stone","#7a2f7a"]].forEach(function(p){
+    SYM.push({k:"s",c:p[1],h:SV[p[0]]})});
+  var RI=[],SI=[];SYM.forEach(function(s,i){(s.k==="r"?RI:SI).push(i)});
+
+  function gl(ch){return '<span class="gl s">'+ch+'︎</span>'}
+  var GODS=[
+    {n:"Thor",c:"#2f3b57",h:SV.hammer},{n:"Poseidon",c:"#2f6a9a",h:SV.trident},{n:"Hekate",c:"#5a3a6a",h:SV.key},
+    {n:"Horus",c:"#2e6b70",h:SV.eye},{n:"Demeter",c:"#8a6a1a",h:SV.wheat},{n:"Artemis",c:"#3d6a4a",h:SV.bow},
+    {n:"Jüpiter",c:"#3f5478",h:gl("♃")},{n:"Satürn",c:"#3f4452",h:gl("♄")},{n:"Mars",c:"#8a3328",h:gl("♂")},
+    {n:"Venüs",c:"#a2582c",h:gl("♀")},{n:"Merkür",c:"#3a6878",h:gl("☿")},{n:"Luna",c:"#555d72",h:gl("☽")},{n:"Sol",c:"#a37410",h:gl("☉")}
+  ];
+
+  var FACTS=[
+    {k:"Rün",t:"“Rün” sözcüğü eski Cermen dillerinde “sır” ya da “fısıltı” anlamına gelir."},
+    {k:"Rün",t:"Eski Futhark adını ilk altı rününden alır: F, U, Th, A, R, K."},
+    {k:"Kuzey söylencesi",t:"Odin, rünleri öğrenmek için dokuz gece boyunca dünya ağacına asılı kaldı.",a:"Hávamál"},
+    {k:"Simya",t:"Felsefe Taşı, kurşunu altına çevireceğine inanılan efsanevi maddedir."},
+    {k:"Simya",t:"Ouroboros, kendi kuyruğunu yutan yılandır ve sonsuz döngünün simgesidir."},
+    {k:"Söz",t:"Yukarıda olan, aşağıda olana benzer.",a:"Zümrüt Levha, Hermes Trismegistus'a atfedilir"},
+    {k:"Söz",t:"Her şey zehirdir. Zehri ilaçtan ayıran dozdur.",a:"Paracelsus'a atfedilir"},
+    {k:"Söz",t:"Kendini bil.",a:"Delphi'deki Apollon Tapınağı yazıtı"},
+    {k:"Cadılık",t:"“Kimseye zarar vermediğin sürece dilediğini yap.” Wicca'da bu ilke çok bilinir ve 20. yüzyılda yaygınlaştı.",a:"Wiccan Rede"},
+    {k:"Cadılık",t:"Hıdırellez, baharın gelişini karşılayan geleneksel bir kutlamadır. 6 Mayıs gecesine denk gelir."},
+    {k:"Kavram",t:"Sigil, bir niyeti tek bir işarete sıkıştırma fikridir. Bugünkü anlamıyla Austin Osman Spare yaygınlaştırdı."},
+    {k:"Kavram",t:"Günün saatlerini yedi gezegene bağlama fikri antik astrolojiye uzanır."},
+    {k:"Mısır",t:"Horus Gözü, eski Mısır'da koruma ve sağlık simgesiydi."},
+    {k:"Kuzey",t:"Thor'un çekici Mjölnir, Viking çağında kolye olarak da taşınırdı."},
+    {k:"Yunan",t:"Hekate kavşakların, anahtarların ve meşalenin tanrıçasıdır."},
+    {k:"Jung",t:"Carl Jung, simyayı insanın iç dönüşümünün bir sembolü olarak yorumlamıştır."}
+  ];
+
+  var LAYS=[
+    {n:"Piramit",L:[{ox:0,oy:0,r:["#######","#######","#######","#######","#######"]},{ox:2,oy:2,r:["#####","#####","#####"]},{ox:4,oy:4,r:["##"]}]},
+    {n:"Elmas",L:[{ox:0,oy:0,r:["...#...","..###..",".#####.","#######",".#####.","..###..","...#..."]},{ox:2,oy:2,r:["..#..",".###.","#####",".###.","..#.."]},{ox:6,oy:6,r:["#"]},{ox:6,oy:6,r:["#"]}]},
+    {n:"Haç",L:[{ox:0,oy:0,r:["..###..","..###..","#######","#######","#######","..###..","..###.."]},{ox:2,oy:4,r:["#####","#####","#####"]},{ox:4,oy:6,r:["###","###"]}]},
+    {n:"İki kule",L:[{ox:0,oy:0,r:["###.###","###.###","###.###","###.###","###.###","###.###"]},{ox:0,oy:2,r:["##...##","##...##","##...##","##...##"]},{ox:0,oy:4,r:["#.....#","#.....#"]}]},
+    {n:"Halka",L:[{ox:0,oy:0,r:["#######","#.....#","#.....#","#.....#","#######"]},{ox:0,oy:0,r:["#.#.#.#","#.....#","#.....#","#.....#","#.#.#.#"]},{ox:0,oy:0,r:["#.....#","","","","#.....#"]}]}
+  ];
+  var MODES=[{n:"Aynı taş",id:"same"},{n:"Tanrı + sembol",id:"god"}];
+
+  var bw=document.getElementById("bw"),over=document.getElementById("over"),msg=document.getElementById("msg");
+  var tiles,li=0,mode="same",sel=-1,hist=[],free=[],hint=[],t0=0,tick=null,done=false,u=20,maxX=14,maxY=14,lastM=0,streak=0;
+
+  /* ---- ses (WebAudio, dosyasız) ---- */
+  var ac=null,muted=false;
+  try{muted=localStorage.getItem("st_mute")==="1"}catch(e){}
+  function ctx(){
+    if(ac===null){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=false}}
+    if(ac&&ac.state==="suspended"){try{ac.resume()}catch(e){}}
+    return ac;
+  }
+  function tone(f,d,type,v,delay){
+    var c=ctx();if(!c||muted)return;
+    var t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.08,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03);
+  }
+  function swish(d,delay){
+    var c=ctx();if(!c||muted)return;
+    var t=c.currentTime+(delay||0),n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+    for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+    var s=c.createBufferSource();s.buffer=b;
+    var f=c.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3000,t+d);
+    var g=c.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);
+  }
+  var NOTES=[523.25,587.33,659.25,783.99,880,1046.5];
+  var sfx={
+    pick:function(){tone(560,.07,"triangle",.05)},
+    nope:function(){tone(140,.12,"square",.025)},
+    miss:function(){tone(230,.1,"sawtooth",.025)},
+    match:function(s){var f=NOTES[Math.min(s,NOTES.length-1)];tone(180,.09,"sine",.07);tone(f,.16,"sine",.09,.03);tone(f*1.5,.26,"sine",.06,.09)},
+    undo:function(){tone(420,.08,"triangle",.05);tone(330,.1,"triangle",.05,.07)},
+    hint:function(){tone(880,.12,"sine",.05)},
+    shuffle:function(){swish(.4);tone(300,.05,"triangle",.04,.1);tone(420,.05,"triangle",.04,.2);tone(360,.05,"triangle",.04,.3)},
+    deal:function(){swish(.25)},
+    win:function(){[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,.35,"sine",.08,i*.11)})}
+  };
+  var sndBtn=document.getElementById("snd");
+  function sndLabel(){sndBtn.textContent=muted?"Ses kapalı":"Ses açık";sndBtn.setAttribute("aria-pressed",muted?"false":"true")}
+  sndBtn.addEventListener("click",function(){muted=!muted;try{localStorage.setItem("st_mute",muted?"1":"0")}catch(e){}sndLabel();if(!muted)sfx.pick()});
+  sndLabel();
+
+  /* ---- mantık ---- */
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function freeIn(list,t){
+    var L=false,R=false;
+    for(var k=0;k<list.length;k++){var o=list[k];if(o===t)continue;
+      if(o.z===t.z+1&&Math.abs(o.x-t.x)<2&&Math.abs(o.y-t.y)<2)return false;
+      if(o.z===t.z&&Math.abs(o.y-t.y)<2){if(o.x===t.x-2)L=true;if(o.x===t.x+2)R=true}}
+    return !(L&&R);
+  }
+  function match(a,b){return a!==b&&a.s===b.s&&(mode==="same"||a.role!==b.role)}
+  function deal(list){
+    for(var tr=0;tr<300;tr++){
+      var rem=list.slice(),order=[],ok=true;
+      while(rem.length){
+        var fr=rem.filter(function(t){return freeIn(rem,t)});
+        if(fr.length<2){ok=false;break}
+        var i=Math.floor(Math.random()*fr.length),j;do{j=Math.floor(Math.random()*fr.length)}while(j===i);
+        var a=fr[i],b=fr[j];order.push([a,b]);
+        rem=rem.filter(function(t){return t!==a&&t!==b});
+      }
+      if(ok)return order;
+    }
+    return null;
+  }
+  function assign(order,ids){
+    order.forEach(function(p,i){
+      var s=ids[i%ids.length];p[0].s=s;p[1].s=s;
+      if(mode==="god"){if(Math.random()<.5){p[0].role="g";p[1].role="s"}else{p[0].role="s";p[1].role="g"}}
+      else{p[0].role=null;p[1].role=null}
+    });
+  }
+  function build(){
+    var t=[];
+    LAYS[li].L.forEach(function(ly,z){ly.r.forEach(function(row,r){for(var c=0;c<row.length;c++)if(row[c]==="#")t.push({x:ly.ox+2*c,y:ly.oy+2*r,z:z,s:0,role:null,alive:true})})});
+    return t;
+  }
+  function showFact(){
+    var last=-1;try{last=Number(localStorage.getItem("st_fact"))}catch(e){}
+    var i;do{i=Math.floor(Math.random()*FACTS.length)}while(i===last&&FACTS.length>1);
+    try{localStorage.setItem("st_fact",String(i))}catch(e){}
+    var f=FACTS[i];
+    document.getElementById("fact").innerHTML='<span class="k">'+f.k+'</span>'+f.t+(f.a?'<span class="by">'+f.a+'</span>':"");
+  }
+  function newGame(quiet){
+    tiles=build();var order=deal(tiles);
+    var ids;
+    if(mode==="same")ids=shuffle(RI.slice()).slice(0,8).concat(shuffle(SI.slice()).slice(0,8));
+    else ids=GODS.map(function(g,i){return i});
+    shuffle(ids);assign(order,ids);
+    sel=-1;hist=[];hint=[];done=false;over.hidden=true;msg.textContent="";msg.className="";streak=0;
+    clearInterval(tick);t0=0;document.getElementById("time").textContent="0:00";
+    maxX=0;maxY=0;tiles.forEach(function(t){maxX=Math.max(maxX,t.x+2);maxY=Math.max(maxY,t.y+2)});
+    showFact();refresh();if(!quiet)sfx.deal();
+  }
+  function aliveList(){return tiles.filter(function(t){return t.alive})}
+  function pairs(){
+    var al=aliveList(),f=al.filter(function(t){return freeIn(al,t)}),out=[];
+    for(var i=0;i<f.length;i++)for(var j=i+1;j<f.length;j++)if(match(f[i],f[j]))out.push([f[i],f[j]]);
+    return out;
+  }
+  function refresh(){
+    var al=aliveList();
+    free=tiles.map(function(t){return t.alive&&freeIn(al,t)});
+    render();
+    document.getElementById("left").textContent=al.length/2;
+    document.getElementById("shuf").className="btn";
+  }
+  function face(t,w){
+    if(mode==="same")return SYM[t.s].h;
+    var g=GODS[t.s];
+    if(t.role==="g"){var fs=Math.min(w*.34,w*1.7/g.n.length);return '<span class="gn" style="font-size:'+fs+'px">'+g.n+'</span>'}
+    return g.h;
+  }
+  function render(){
+    var W=bw.clientWidth,pad=12;
+    u=(W-2*pad-8)/maxX;var v=u*1.28,h="";
+    bw.style.height=Math.ceil(maxY*v+2*pad+10)+"px";
+    tiles.forEach(function(t,i){
+      if(!t.alive)return;
+      var left=pad+t.x*u-t.z*3,top=pad+t.y*v-t.z*4+4,w=2*u-3,hh=2*v-3;
+      var col=mode==="same"?SYM[t.s].c:GODS[t.s].c;
+      var cls="tile"+(mode==="god"&&t.role==="g"?" god":"")+(free[i]?"":" lock")+(sel===i?" sel":"")+(hint.indexOf(i)>-1?" hint":"");
+      h+='<div class="'+cls+'" data-i="'+i+'" style="left:'+left+'px;top:'+top+'px;width:'+w+'px;height:'+hh+'px;z-index:'+(t.z*100+t.y)+';color:'+col+';font-size:'+(w*.8)+'px">'+face(t,w)+'</div>';
+    });
+    bw.innerHTML=h;
+  }
+  function startTimer(){
+    if(t0)return;t0=Date.now();
+    tick=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);document.getElementById("time").textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2)},1000);
+  }
+  function say(m,w){msg.textContent=m;msg.className=w?"warn":""}
+  function mmss(s){return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+  function remove(a,b){
+    tiles[a].alive=false;tiles[b].alive=false;hist.push([a,b]);sel=-1;hint=[];
+    var now=Date.now();streak=(now-lastM<4000)?streak+1:0;lastM=now;
+    refresh();
+    var al=aliveList();
+    if(!al.length){
+      done=true;clearInterval(tick);sfx.win();
+      var s=Math.floor((Date.now()-t0)/1000),key="st_best_"+mode+"_"+li,best=0;
+      try{best=Number(localStorage.getItem(key))||0;if(!best||s<best){localStorage.setItem(key,String(s));best=s}}catch(e){best=s}
+      document.getElementById("oinfo").textContent="Süre "+mmss(s)+". Bu düzendeki en iyi süren "+mmss(best)+".";
+      over.hidden=false;document.getElementById("again").focus();return;
+    }
+    sfx.match(streak);
+    if(!pairs().length){say("Eşleşecek serbest taş kalmadı. Geri al ya da Karıştır.",true);document.getElementById("shuf").className="btn pulse"}
+    else say("");
+  }
+  bw.addEventListener("click",function(e){
+    var el=e.target.closest(".tile");if(!el||done)return;
+    var i=Number(el.dataset.i);if(!free[i]){sfx.nope();return}
+    startTimer();
+    if(sel===-1){sel=i;sfx.pick()}
+    else if(sel===i){sel=-1}
+    else if(match(tiles[sel],tiles[i])){remove(sel,i);return}
+    else{sel=i;sfx.miss()}
+    hint=[];render();
+  });
+  document.getElementById("undo").addEventListener("click",function(){
+    if(!hist.length||done)return;var p=hist.pop();tiles[p[0]].alive=true;tiles[p[1]].alive=true;sel=-1;hint=[];say("");sfx.undo();refresh();
+  });
+  document.getElementById("hint").addEventListener("click",function(){
+    if(done)return;var ps=pairs();
+    if(!ps.length){say("Eşleşecek serbest taş yok. Geri al ya da Karıştır.",true);sfx.nope();return}
+    var p=ps[Math.floor(Math.random()*ps.length)];hint=[tiles.indexOf(p[0]),tiles.indexOf(p[1])];sfx.hint();render();
+    setTimeout(function(){hint=[];render()},1800);
+  });
+  document.getElementById("shuf").addEventListener("click",function(){
+    if(done)return;var al=aliveList();if(!al.length)return;
+    var cnt={};
+    al.forEach(function(t){if(mode==="same"||t.role==="g")cnt[t.s]=(cnt[t.s]||0)+(mode==="same"?.5:1)});
+    var ps=[];Object.keys(cnt).forEach(function(k){for(var n=0;n<cnt[k];n++)ps.push(Number(k))});shuffle(ps);
+    var order=deal(al);
+    if(!order){newGame(true);sfx.shuffle();say("Kalan taşlar çözülemez bir yığın oluşturmuştu. Tahta yeniden kuruldu.",true);return}
+    assign(order,ps);
+    hist=[];sel=-1;hint=[];say("Taşlar karıştırıldı.");sfx.shuffle();refresh();
+  });
+  document.getElementById("neu").addEventListener("click",function(){newGame()});
+  document.getElementById("again").addEventListener("click",function(){newGame()});
+
+  function chips(host,items,get,set){
+    items.forEach(function(it,i){
+      var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=it.n;b.setAttribute("aria-pressed",get(i)?"true":"false");
+      b.addEventListener("click",function(){
+        set(i);
+        Array.prototype.forEach.call(host.querySelectorAll("button"),function(x,k){x.setAttribute("aria-pressed",get(k)?"true":"false")});
+        newGame();
+      });
+      host.appendChild(b);
+    });
+  }
+  chips(document.getElementById("modes"),MODES,function(i){return MODES[i].id===mode},function(i){mode=MODES[i].id});
+  chips(document.getElementById("lays"),LAYS,function(i){return i===li},function(i){li=i});
+  var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(tiles)render()},120)});
+  newGame(true);
+})();
+</script>
+
+</html>
